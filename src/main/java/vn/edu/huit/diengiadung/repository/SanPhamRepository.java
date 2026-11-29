@@ -51,8 +51,6 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long>, JpaSpec
                                      @Param("idBoQua") Long idBoQua,
                                      Pageable gioiHan);
 
-    @Query("select sp.soLuongTon from SanPham sp where sp.id = :id")
-    Integer docTonKho(@Param("id") Long id);
 
     List<SanPham> findTop20ByTenSanPhamContainingIgnoreCaseOrMaSanPhamContainingIgnoreCaseOrderByIdAsc(String ten, String ma);
 
