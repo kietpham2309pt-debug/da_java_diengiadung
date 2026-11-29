@@ -20,6 +20,7 @@
 - Xem các sản phẩm cùng loại ngay dưới trang chi tiết.
 - Quản trị viên thêm, sửa, xoá sản phẩm, upload ảnh và nhập thông số kỹ thuật.
 - Quản trị viên tìm, lọc danh sách sản phẩm và chuyển sản phẩm sang ngừng bán hoặc mở bán lại.
+- Chat hỗ trợ khách hàng qua Socket: khách và nhân viên đăng nhập bằng tài khoản website trên chương trình `client-chat` hoặc khung chat Socket trên website, khách nhắn cho cửa hàng, nhân viên trả lời riêng từng khách, tin nhắn lúc chưa có nhân viên trực được giữ lại và chuyển khi có người trực.
 
 ## TV4 – Giỏ hàng, đặt hàng, lịch sử đơn và hồ sơ khách hàng
 

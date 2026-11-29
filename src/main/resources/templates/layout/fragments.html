@@ -153,6 +153,7 @@
         <span class="qt-ben__so" id="qt-so-tin" th:hidden="${soTinChoTuVan == null or soTinChoTuVan == 0}"
               th:text="${soTinChoTuVan != null and soTinChoTuVan > 99 ? '99+' : soTinChoTuVan}">0</span>
     </a>
+    <a th:href="@{/admin/chat-socket}" th:classappend="${trang == 'chat-socket'} ? 'dang-chon'">Chat Socket với khách</a>
     <a th:href="@{/admin/thong-ke}" th:classappend="${trang == 'thong-ke'} ? 'dang-chon'">Thống kê</a>
     <a th:href="@{/admin/tai-khoan}" th:classappend="${trang == 'tai-khoan'} ? 'dang-chon'">Tài khoản</a>
     <a th:href="@{/admin/thu-dong-thoi}" th:classappend="${trang == 'thu-dong-thoi'} ? 'dang-chon'">Thử đồng thời</a>
@@ -304,6 +305,9 @@
         <script th:src="@{/js/chat-chung.js}" defer></script>
         <script th:src="@{/js/chat.js}" defer></script>
     </th:block>
+
+    <div th:replace="~{layout/chat-socket :: hopChatSocket}"></div>
+    <script th:src="@{/js/chat-socket.js}"></script>
 </div>
 
 </body>

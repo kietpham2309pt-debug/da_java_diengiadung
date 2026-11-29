@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: dauTrang('Chat Socket với khách hàng', false)}"></head>
+<body>
+<div th:replace="~{layout/bo-icon :: boIcon}"></div>
+<div class="luoi-chuyen" id="luoi-chuyen" aria-hidden="true"></div>
+<div th:replace="~{layout/fragments :: thanh}"></div>
+
+<main>
+    <section class="muc muc--dau-trang">
+        <div class="khung">
+            <nav class="duong-dan" aria-label="Đường dẫn phân cấp">
+                <a th:href="@{/}">Trang chủ</a>
+                <span aria-hidden="true">&middot;</span>
+                <a th:href="@{/admin}">Quản trị</a>
+                <span aria-hidden="true">&middot;</span>
+                <span aria-current="page">Chat Socket với khách hàng</span>
+            </nav>
+
+            <div class="qt">
+                <div th:replace="~{layout/fragments :: menuQuanTri('chat-socket')}"></div>
+
+                <div>
+                    <div class="qt-dau">
+                        <div>
+                            <h1>Chat Socket với khách hàng</h1>
+                            <p>Tin nhắn khách gửi từ website hoặc chương trình chat đều hiện ở đây. Chọn một khách ở bên trái để trả lời.</p>
+                        </div>
+                    </div>
+
+                    <div class="khoi chat-qt" id="chat-qt"
+                         th:attr="data-mo=@{/chat-socket/mo},data-tin=@{/chat-socket/tin-moi}">
+                        <aside class="chat-qt__ben">
+                            <p class="chat-qt__trang-thai" id="chat-qt-trang-thai">Đang kết nối máy chủ chat...</p>
+                            <ul class="chat-qt__ds" id="chat-qt-ds"></ul>
+                            <div class="trong" id="chat-qt-trong">
+                                <svg class="ic ic--to"><use xlink:href="#ic-tu-van"></use></svg>
+                                <p>Chưa có khách nào nhắn tin.</p>
+                            </div>
+                        </aside>
+
+                        <section class="chat-qt__khung">
+                            <div class="chat-qt__dau">
+                                <b id="chat-qt-ten">Chưa chọn khách</b>
+                                <span id="chat-qt-phu">Chọn một khách ở danh sách bên trái</span>
+                            </div>
+                            <div class="chat__tin chat-qt__tin" id="chat-qt-tin" aria-live="polite"></div>
+                            <form class="chat__gui" id="chat-qt-form" th:action="@{/chat-socket/gui}" method="post">
+                                <input type="hidden" name="tenKhach" id="chat-qt-khach" value="">
+                                <input type="text" name="noiDung" maxlength="500" autocomplete="off" required disabled
+                                       placeholder="Nhập câu trả lời..." aria-label="Nội dung trả lời">
+                                <button type="submit" class="nut nut--dac nut--nho" disabled>Gửi</button>
+                            </form>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{layout/fragments :: chanTrang}"></div>
+<div th:replace="~{layout/fragments :: menuNho}"></div>
+</body>
+</html>

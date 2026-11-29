@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="hopChatSocket" class="chat" id="chat"
+     th:if="${taiKhoanHienTai == null or !taiKhoanHienTai.laQuanTri()}"
+     th:attr="data-mo=@{/chat-socket/mo},data-tin=@{/chat-socket/tin-moi},data-dang-nhap=${taiKhoanHienTai != null}">
+    <button type="button" class="chat__nut" id="chat-nut" aria-label="Chat với cửa hàng" aria-expanded="false" aria-controls="chat-khung">
+        <svg class="ic" aria-hidden="true"><use xlink:href="#ic-tu-van"></use></svg>
+        <span class="chat__dem" id="chat-dem" hidden>0</span>
+    </button>
+
+    <section class="chat__khung" id="chat-khung" hidden aria-label="Chat với cửa hàng">
+        <header class="chat__dau">
+            <div>
+                <b>Chat với Bep Nè qua Socket</b>
+                <span id="chat-trang-thai">Nhân viên tư vấn sẽ trả lời bạn tại đây</span>
+            </div>
+            <button type="button" class="nut-tron" id="chat-dong" aria-label="Đóng khung chat">
+                <svg class="ic"><use xlink:href="#ic-dong"></use></svg>
+            </button>
+        </header>
+
+        <div class="chat__moi" th:if="${taiKhoanHienTai == null}">
+            <svg class="ic ic--to" aria-hidden="true"><use xlink:href="#ic-tu-van"></use></svg>
+            <p>Đăng nhập tài khoản để nhắn tin với nhân viên tư vấn của cửa hàng.</p>
+            <a class="nut nut--dac nut--nho" th:href="@{/dang-nhap}">Đăng nhập</a>
+        </div>
+
+        <th:block th:if="${taiKhoanHienTai != null}">
+            <div class="chat__tin" id="chat-tin" aria-live="polite">
+                <p class="chat__trong" id="chat-trong">Bạn cần tư vấn sản phẩm nào? Hãy nhắn cho cửa hàng nhé.</p>
+            </div>
+            <form class="chat__gui" id="chat-form" th:action="@{/chat-socket/gui}" method="post">
+                <input type="text" name="noiDung" maxlength="500" autocomplete="off" required
+                       placeholder="Nhập tin nhắn..." aria-label="Nội dung tin nhắn">
+                <button type="submit" class="nut nut--dac nut--nho">Gửi</button>
+            </form>
+        </th:block>
+    </section>
+</div>
+
+</body>
+</html>

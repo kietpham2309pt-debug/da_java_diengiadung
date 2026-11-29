@@ -58,7 +58,7 @@ Nếu bỏ qua bước này thì chỉ cần tạo CSDL rỗng `dien_gia_dung` v
 
 Muốn dùng tài khoản SQL khác thì đặt biến môi trường `DB_USER`, `DB_PASS` (hoặc `DB_URL`) trước khi chạy.
 
-### 3. Chạy server (ứng dụng web + máy chủ kho)
+### 3. Chạy server (ứng dụng web, máy chủ kho và máy chủ chat)
 
 ```bash
 mvnw spring-boot:run
@@ -66,6 +66,7 @@ mvnw spring-boot:run
 
 - Web: <http://localhost:8080>
 - Máy chủ kho (Socket): cổng **9090**, log ghi `Máy chủ kho đang lắng nghe cổng 9090`.
+- Máy chủ chat (Socket): cổng **9091**, log ghi `Máy chủ chat đang lắng nghe cổng 9091`.
 
 ### 4. Chạy client kho (chương trình tách biệt)
 
@@ -79,7 +80,18 @@ client-kho\thu-nhieu-client.bat localhost 9090 5 4  :: 5 client song song, mỗi
 
 Hoặc chạy trực tiếp: `java -Dfile.encoding=UTF-8 client-kho/KhoClient.java localhost 9090`.
 
-### 5. Lỗi thường gặp khi kéo code về chạy
+### 5. Chạy client chat qua Socket
+
+Client nằm trong thư mục `client-chat/`, chỉ cần JDK 17:
+
+```bat
+client-chat\chay-chat.bat      :: một cửa sổ chat
+client-chat\chay-2-chat.bat    :: mở 2 cửa sổ chat, một bên đăng nhập admin, một bên đăng nhập khach1
+```
+
+Hoặc chạy trực tiếp: `java -Dfile.encoding=UTF-8 client-chat/ChatClient.java localhost 9091`.
+
+### 6. Lỗi thường gặp khi kéo code về chạy
 
 Khi không kết nối được SQL Server, ứng dụng dừng và in khung `APPLICATION FAILED TO START` bằng tiếng Việt, mục
 `Action` ghi cách sửa. Tóm tắt:
@@ -148,6 +160,31 @@ Ví dụ: `NHAPKHO|BDT-BOS-001|5|11000000|1` → `OK|1` rồi `45|BDT-BOS-001|11
 Máy chủ phục vụ tối đa 10 client cùng lúc (client thứ 11 nhận `LOI|Máy chủ đang bận`), ngắt client im lặng quá 5 phút,
 đóng socket bằng `try-with-resources` và đóng toàn bộ kết nối khi ứng dụng dừng. Cấu hình ở `application.properties` (`kho.socket.*`).
 
+## Lập trình mạng: chat hỗ trợ khách hàng qua Socket
+
+Khách hàng và nhân viên nhắn tin bằng tài khoản của website, qua chương trình console `client-chat/ChatClient.java`
+hoặc khung chat Socket trên website (nút tròn góc dưới bên phải; quản trị viên vào *Quản trị > Chat Socket với khách*).
+Khách nhắn thì mọi nhân viên đang trực đều nhận được, nhân viên trả lời riêng từng khách.
+Khách nhắn lúc chưa có nhân viên trực thì tin được giữ lại (tối đa 100 tin) và chuyển cho nhân viên đầu tiên vào trực.
+Kênh này tách riêng với *Tin nhắn tư vấn* (WebSocket, lưu CSDL).
+
+- Máy chủ `mang/MayChuChat` chạy cùng ứng dụng web, mỗi client một luồng riêng (`chat-client-N`), xử lý lệnh trong `mang/PhienChatSocket`.
+- Client console có hai luồng: luồng chính đọc bàn phím và gửi tin, luồng `nhan-tin` nhận tin để tin đến lúc nào cũng hiện ngay.
+- Website cũng là một client Socket: mỗi phiên đăng nhập có một `mang/KetNoiChatWeb` nối tới máy chủ chat, đăng nhập bằng mã dùng một lần
+  (website không giữ mật khẩu gốc). Trình duyệt lấy tin mới mỗi 2 giây qua `ChatSocketController`. Đăng xuất thì kết nối tự đóng.
+
+| Client gửi | Ai dùng | Máy chủ trả |
+|---|---|---|
+| `DANGNHAP` · tên · mật khẩu | Client console | `OK` · họ tên · `NHANVIEN` hoặc `KHACH`, hoặc `LOI` · lý do |
+| `DANGNHAPMA` · mã | Website | Như `DANGNHAP`; mã do máy chủ cấp và chỉ dùng được một lần |
+| `GUI` · nội dung | Khách | Chuyển `TIN` tới các nhân viên đang trực |
+| `TRALOI` · tên khách · nội dung | Nhân viên | Chuyển `TIN` tới khách đó, khách không online thì `LOI` |
+| `ONLINE` | Mọi người | Nhân viên xem khách đang online, khách xem số nhân viên đang trực |
+| `THOAT` | Mọi người | `TAMBIET` rồi đóng kết nối |
+
+Máy chủ tự gửi `TIN` · tên · họ tên · giờ · nội dung khi có tin nhắn và `THONGBAO` · nội dung khi có người vào, ra phòng chat.
+Cấu hình ở `application.properties` (`chat.socket.*`). Kiểm thử: `MayChuChatTest` (không cần SQL Server).
+
 ## Chức năng đã hoàn thành
 
 Toàn bộ chức năng theo phân công đã nằm trong nhánh `main` và đã kiểm thử chéo giữa các module.
@@ -158,7 +195,7 @@ Toàn bộ chức năng theo phân công đã nằm trong nhánh `main` và đã
 - **TV2**: thương hiệu, nhà cung cấp, lập phiếu nhập nhiều dòng và cộng tồn kho, xem phiếu nhập, cảnh báo sản phẩm sắp hết hàng.
   Tài liệu trong `docs/tv2/`, ERD trong `ERD/ERD.png`, từ điển dữ liệu `docs/tv2/CSDL-he-thong.docx`.
 - **TV3**: quản lý sản phẩm có upload ảnh và thông số kỹ thuật, ngừng bán hoặc mở bán lại; trang chủ, danh sách theo loại và thương hiệu,
-  tìm kiếm, lọc theo mức giá, sắp xếp, phân trang, chi tiết sản phẩm. Tài liệu trong `docs/tv3/`.
+  tìm kiếm, lọc theo mức giá, sắp xếp, phân trang, chi tiết sản phẩm; chat hỗ trợ khách hàng qua Socket (`client-chat/` và khung chat Socket trên website). Tài liệu trong `docs/tv3/`.
 - **TV4**: giỏ hàng lưu trong session, đặt hàng kiểm tồn và trừ tồn trong một giao dịch, lịch sử đơn, huỷ đơn chờ xác nhận, hồ sơ khách hàng.
   Tài liệu trong `docs/tv4/`.
 - **TV5**: quản lý đơn hàng (lọc, chi tiết, cập nhật trạng thái, huỷ và hoàn tồn kho), quản lý khách hàng,
@@ -189,13 +226,14 @@ src/main/java/vn/edu/huit/diengiadung/
 ├── repository/   JpaRepository, truy vấn @Query, khoá bi quan, DAO EntityManager
 ├── entity/       13 thực thể + lớp cha UuDaiCoBan
 ├── dto/          dữ liệu form và giỏ hàng (GioHang, ThongTinGiaoHang, BangGia...)
-└── mang/         MayChuKho (ServerSocket), PhienKho, XuLyLenhKho
+└── mang/         MayChuKho (ServerSocket), PhienKho, XuLyLenhKho; MayChuChat (ServerSocket), PhienChatSocket, KetNoiChatWeb
 src/main/resources/
 ├── templates/    Thymeleaf, layout/fragments.html dùng chung (header, menu, footer)
 ├── static/css/   site.css (giao diện gốc), ung-dung.css (khu quản trị + điều chỉnh Bootstrap)
 ├── application.properties
 └── data.sql      dữ liệu mẫu cho SQL Server
-client-kho/       chương trình client tách biệt
+client-kho/       chương trình client kho tách biệt
+client-chat/      chương trình client chat qua Socket
 database/         script SQL Server tạo bảng và dữ liệu mẫu
 ```
 
