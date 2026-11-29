@@ -124,6 +124,17 @@ Kiểm thử nhiều luồng nằm ở `src/test/java/vn/edu/huit/diengiadung/do
 - `DatHangDongThoiTest`: hai luồng cùng huỷ một đơn → đúng một luồng huỷ được, tồn kho chỉ hoàn một lần.
 - `MayChuKhoTest`: 3 client kết nối cùng lúc, mỗi client nhập kho 5 lần → tồn kho tăng đúng 15; lệnh sai, sai mật khẩu, chưa đăng nhập đều bị báo lỗi.
 
+### Tự thử đồng thời bằng 2 trình duyệt (demo trên giao diện)
+
+1. Admin vào **Sản phẩm → Sửa** một sản phẩm và đặt tồn kho = 1.
+2. Mở **cửa sổ Chrome thường** và đăng nhập `kh101`. Mở thêm **cửa sổ Ẩn danh** (`Ctrl+Shift+N`) hoặc trình duyệt Edge và đăng nhập `kh102`.
+   - Không mở 2 tab trong cùng một cửa sổ: 2 tab dùng chung cookie phiên, nên tab sau đăng nhập sẽ đè tài khoản của tab trước.
+3. Ở cả hai cửa sổ: cho sản phẩm đó vào giỏ, vào trang **Đặt hàng** và điền đủ thông tin, chưa bấm.
+4. Bấm **Đặt hàng** ở hai cửa sổ gần như cùng lúc.
+5. Kết quả: đúng **một** khách đặt được và chuyển sang trang đơn hàng. Khách còn lại nhận thông báo "… vừa hết hàng (đã có khách khác đặt trước)". Tồn kho về 0, không bị âm.
+
+Lý do: `DatHangServiceImpl.datHang` khoá dòng sản phẩm (`SELECT … WITH (UPDLOCK, HOLDLOCK, ROWLOCK)`) trong một giao dịch. Yêu cầu thứ hai phải chờ yêu cầu đầu commit rồi mới đọc lại tồn kho, nên thấy tồn đã về 0. Trường hợp nhiều luồng thật sự cùng lúc được chứng minh bằng `DatHangDongThoiTest` (20 luồng tranh 5 sản phẩm).
+
 ## Lập trình mạng: máy chủ kho qua Socket
 
 Nhân viên kho dùng chương trình console `client-kho/KhoClient.java` để tra tồn kho và nhập hàng mà không cần mở web.

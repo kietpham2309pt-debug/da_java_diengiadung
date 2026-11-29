@@ -127,7 +127,9 @@ public class DatHangServiceImpl implements DatHangService {
                     .orElseThrow(() -> new LoiNghiepVu("Có sản phẩm trong giỏ đã ngừng kinh doanh, hãy kiểm tra lại giỏ hàng"));
             int soLuong = muc.getValue();
             if (soLuong > sanPham.getSoLuongTon()) {
-                throw new LoiNghiepVu(sanPham.getTenSanPham() + " chỉ còn " + sanPham.getSoLuongTon() + " sản phẩm, hãy điều chỉnh giỏ hàng");
+                throw new LoiNghiepVu(sanPham.getSoLuongTon() == 0
+                        ? sanPham.getTenSanPham() + " vừa hết hàng (đã có khách khác đặt trước), hãy bỏ sản phẩm này khỏi giỏ hàng"
+                        : sanPham.getTenSanPham() + " chỉ còn " + sanPham.getSoLuongTon() + " sản phẩm, hãy điều chỉnh giỏ hàng");
             }
             sanPham.setSoLuongTon(sanPham.getSoLuongTon() - soLuong);
             duLieuSanPham.save(sanPham);
